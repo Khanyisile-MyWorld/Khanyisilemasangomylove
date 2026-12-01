@@ -1,16 +1,23 @@
- // --- 1. Intersection Observer for Animations ---
-        const observerOptions = { threshold: 0.3 };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
+    tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cream': '#FAF7F2',
+                        'soft-rose': '#E2B6B1',
+                        'deep-rose': '#9E6B65',
+                        'gold': '#C5A374',
+                        'text-main': '#3D2B29'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
                 }
-            });
-        }, observerOptions);
+            }
+        }
+        
 
-        document.querySelectorAll('.message-block, .the-question').forEach(el => observer.observe(el));
-
-        // --- 2. Petal Rain Logic ---
+        // --- 1. Falling Petal Canvas Background Effect ---
         const canvas = document.getElementById('petal-canvas');
         const ctx = canvas.getContext('2d');
         let petals = [];
@@ -52,28 +59,171 @@
 
         for (let i = 0; i < 50; i++) petals.push(new Petal());
 
-        function animate() {
+        function animatePetals() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             petals.forEach(p => p.draw());
-            requestAnimationFrame(animate);
+            requestAnimationFrame(animatePetals);
         }
-        animate();
+        animatePetals();
 
-        // --- 3. Interaction Logic ---
-        function celebrate() {
-            const overlay = document.getElementById('overlay');
-            overlay.style.display = 'flex';
-            setTimeout(() => overlay.style.opacity = '1', 50);
-            
-            // Add a burst of petals
-            for (let i = 0; i < 100; i++) petals.push(new Petal());
+        // --- 2. Adventure Invitation Stage Transitions ---
+        function openMoreDetailsModal() {
+            document.getElementById('details-modal').style.display = 'flex';
         }
 
-        // Fun interaction for the "No" button replacement
-        const moveBtn = document.getElementById('btn-move');
-        moveBtn.addEventListener('mouseover', () => {
-            if (window.innerWidth > 768) {
-                moveBtn.style.transform = `translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px)`;
+        function closeDetailsModal() {
+            document.getElementById('details-modal').style.display = 'none';
+        }
+
+        // --- Secret Passcode System ---
+        function checkPasscode() {
+            const inputVal = document.getElementById('passcode-input').value.trim().toUpperCase();
+            const errorElement = document.getElementById('passcode-error');
+
+            if (inputVal === 'I LOVE YOU DOWN') {
+                errorElement.textContent = '';
+                document.getElementById('hint-modal').style.display = 'flex';
+            } else {
+                errorElement.textContent = 'Incorrect passcode, my love. Try again!';
+            }
+        }
+
+        function closeHintModal() {
+            document.getElementById('hint-modal').style.display = 'none';
+        }
+
+        // Allow pressing Enter in the passcode field
+        document.getElementById('passcode-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPasscode();
             }
         });
-        moveBtn.addEventListener('click', celebrate);
+
+        function acceptAdventure() {
+            document.getElementById('adventure-stage-3').classList.add('hidden');
+            const confirmStage = document.getElementById('adventure-stage-confirmation');
+            confirmStage.classList.remove('hidden');
+
+            // Burst of petals
+            for (let i = 0; i < 80; i++) petals.push(new Petal());
+
+            // Start adventure countdown
+            startAdventureCountdown();
+
+            document.getElementById('adventure-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // --- 3. Live Countdown to Saturday, 5 December 2026 (09:00 SAST / UTC+2) ---
+        const adventureTargetDate = new Date('2026-12-05T09:00:00+02:00').getTime();
+        let adventureTimerInterval = null;
+
+        function updateAdventureCountdown() {
+            const now = new Date().getTime();
+            const difference = adventureTargetDate - now;
+
+            if (difference <= 0) {
+                document.getElementById('adv-days').textContent = '00';
+                document.getElementById('adv-hours').textContent = '00';
+                document.getElementById('adv-minutes').textContent = '00';
+                document.getElementById('adv-seconds').textContent = '00';
+                if (adventureTimerInterval) clearInterval(adventureTimerInterval);
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            document.getElementById('adv-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('adv-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('adv-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('adv-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function startAdventureCountdown() {
+            updateAdventureCountdown();
+            if (!adventureTimerInterval) {
+                adventureTimerInterval = setInterval(updateAdventureCountdown, 1000);
+            }
+        }
+
+        // --- 4. Interactive Memory Match Game ---
+        const emojis = ['🌹', '❤️', '✨', '💌'];
+        let cardArray = [...emojis, ...emojis];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let lockBoard = false;
+
+        function initGame() {
+            const gameBoard = document.getElementById('memory-game');
+            gameBoard.innerHTML = '';
+            matchedPairs = 0;
+            document.getElementById('match-count').textContent = matchedPairs;
+            flippedCards = [];
+            lockBoard = false;
+
+            cardArray.sort(() => 0.5 - Math.random());
+
+            cardArray.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.classList.add('h-20', 'bg-cream', 'border', 'border-stone-200', 'rounded-2xl', 'flex', 'items-center', 'justify-center', 'text-2xl', 'cursor-pointer', 'shadow-inner', 'transition-all', 'duration-300', 'hover:border-deep-rose');
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this.classList.contains('matched') || this.classList.contains('flipped')) return;
+
+            this.textContent = this.dataset.symbol;
+            this.classList.add('bg-white', 'flipped', 'shadow-md');
+            flippedCards.push(this);
+
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.symbol === card2.dataset.symbol;
+
+            if (isMatch) {
+                card1.classList.add('matched', 'border-deep-rose');
+                card2.classList.add('matched', 'border-deep-rose');
+                matchedPairs++;
+                document.getElementById('match-count').textContent = matchedPairs;
+                flippedCards = [];
+
+                if (matchedPairs === emojis.length) {
+                    showModal("A Sweet Secret Unlocked", "You matched all our memories, Khanyisile! You make every single day of my life feel like poetry.");
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    card1.textContent = '';
+                    card2.textContent = '';
+                    card1.classList.remove('bg-white', 'flipped', 'shadow-md');
+                    card2.classList.remove('bg-white', 'flipped', 'shadow-md');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 900);
+            }
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Initialize game on load
+        initGame();
